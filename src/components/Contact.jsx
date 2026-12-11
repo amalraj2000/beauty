@@ -1,0 +1,182 @@
+import { useEffect, useState } from 'react'
+import { CheckCircle2, Clock, MapPin, Phone, TriangleAlert } from 'lucide-react'
+import { CONTACT, SERVICES } from '../data/siteData'
+import { Button, Reveal, SectionHeading, WhatsAppIcon, whatsappLink } from './ui'
+
+const today = () => new Date().toISOString().split('T')[0]
+
+function validate(v) {
+  const e = {}
+  if (v.name.trim().length < 2) e.name = 'Please enter your name.'
+  if (!/^[+\d][\d\s()-]{6,}$/.test(v.phone.trim())) e.phone = 'Please enter a valid phone number.'
+  if (!v.service) e.service = 'Please choose a service.'
+  if (!v.date) e.date = 'Please pick a preferred date.'
+  else if (v.date < today()) e.date = 'Please choose today or a future date.'
+  return e
+}
+
+function buildMessage(v) {
+  return [
+    'Hello May Flower Beauty Care, I would like to request an appointment.',
+    `Name: ${v.name.trim()}`,
+    `Phone: ${v.phone.trim()}`,
+    `Service: ${v.service}`,
+    `Preferred date: ${v.date}`,
+    v.message.trim() && `Message: ${v.message.trim()}`,
+  ].filter(Boolean).join('\n')
+}
+
+export default function Contact({ selectedService }) {
+  const [values, setValues] = useState({ name: '', phone: '', service: '', date: '', message: '' })
+  const [errors, setErrors] = useState({})
+  const [status, setStatus] = useState(null) // 'success' | 'error'
+
+  useEffect(() => {
+    if (selectedService) setValues((v) => ({ ...v, service: selectedService }))
+  }, [selectedService])
+
+  const set = (k) => (e) => {
+    setValues((v) => ({ ...v, [k]: e.target.value }))
+    if (errors[k]) setErrors((x) => ({ ...x, [k]: undefined }))
+  }
+
+  const onSubmit = (e) => {
+    e.preventDefault()
+    const errs = validate(values)
+    setErrors(errs)
+    if (Object.keys(errs).length) return setStatus('error')
+    setStatus('success')
+    // No booking backend: hand the request over to WhatsApp.
+    window.open(whatsappLink(buildMessage(values)), '_blank', 'noopener,noreferrer')
+  }
+
+  const field = (k) =>
+    `w-full rounded-xl border bg-white px-4 py-3 text-cocoa outline-none transition focus:border-rose focus:ring-2 focus:ring-rose/20 ${
+      errors[k] ? 'border-red-400' : 'border-blush-deep'
+    }`
+
+  const Err = ({ k }) =>
+    errors[k] ? <p id={`${k}-err`} className="mt-1 text-sm text-red-600">{errors[k]}</p> : null
+
+  const mapSrc = CONTACT.mapQuery
+    ? `https://www.google.com/maps?q=${encodeURIComponent(CONTACT.mapQuery)}&output=embed`
+    : null
+
+  const info = [
+    { Icon: Phone, label: 'Phone', value: CONTACT.phone },
+    { Icon: WhatsAppIcon, label: 'WhatsApp', value: CONTACT.whatsapp },
+    { Icon: MapPin, label: 'Address', value: CONTACT.address },
+    { Icon: Clock, label: 'Opening Hours', value: CONTACT.hours },
+  ]
+
+  return (
+    <section id="contact" className="bg-blush py-24 lg:py-32">
+      <div className="mx-auto max-w-7xl px-5 lg:px-8">
+        <SectionHeading eyebrow="Contact & Booking" title="Let's Make You Feel Beautiful">
+          Send an appointment request and we'll get back to you to confirm a time.
+        </SectionHeading>
+
+        <div className="grid gap-10 lg:grid-cols-5">
+          <Reveal className="space-y-6 lg:col-span-2">
+            <ul className="space-y-5">
+              {info.map(({ Icon, label, value }) => (
+                <li key={label} className="flex items-start gap-4">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full rose-gold-bg text-white">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-xs uppercase tracking-[0.2em] text-rose-dark">{label}</p>
+                    <p className="mt-0.5 text-cocoa">{value}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <Button
+              href={whatsappLink('Hello May Flower Beauty Care, I would like to book an appointment.')}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="!bg-[#25D366] !bg-none !shadow-none w-full sm:w-auto"
+            >
+              <WhatsAppIcon /> Book via WhatsApp
+            </Button>
+
+            <div className="overflow-hidden rounded-3xl border border-rose-light/50 bg-white">
+              {mapSrc ? (
+                <iframe
+                  title="Map showing May Flower Beauty Care"
+                  src={mapSrc}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  className="h-64 w-full"
+                />
+              ) : (
+                <div className="flex h-64 flex-col items-center justify-center gap-2 px-6 text-center text-cocoa-soft">
+                  <MapPin className="h-8 w-8 text-rose-light" aria-hidden="true" />
+                  <p className="text-sm">Map will appear here once the parlour location is added.</p>
+                </div>
+              )}
+            </div>
+          </Reveal>
+
+          <Reveal delay={150} className="lg:col-span-3">
+            <form onSubmit={onSubmit} noValidate className="space-y-5 rounded-3xl bg-white p-6 shadow-xl shadow-rose/10 sm:p-10">
+              <h3 className="text-3xl font-semibold">Request an Appointment</h3>
+
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="name" className="mb-1.5 block text-sm font-medium">Customer Name</label>
+                  <input id="name" autoComplete="name" value={values.name} onChange={set('name')} className={field('name')} aria-invalid={!!errors.name} aria-describedby={errors.name ? 'name-err' : undefined} />
+                  <Err k="name" />
+                </div>
+                <div>
+                  <label htmlFor="phone" className="mb-1.5 block text-sm font-medium">Phone Number</label>
+                  <input id="phone" type="tel" autoComplete="tel" value={values.phone} onChange={set('phone')} className={field('phone')} aria-invalid={!!errors.phone} aria-describedby={errors.phone ? 'phone-err' : undefined} />
+                  <Err k="phone" />
+                </div>
+                <div>
+                  <label htmlFor="service" className="mb-1.5 block text-sm font-medium">Service Required</label>
+                  <select id="service" value={values.service} onChange={set('service')} className={field('service')} aria-invalid={!!errors.service} aria-describedby={errors.service ? 'service-err' : undefined}>
+                    <option value="">Select a service…</option>
+                    {SERVICES.map((s) => <option key={s.name}>{s.name}</option>)}
+                  </select>
+                  <Err k="service" />
+                </div>
+                <div>
+                  <label htmlFor="date" className="mb-1.5 block text-sm font-medium">Preferred Appointment Date</label>
+                  <input id="date" type="date" min={today()} value={values.date} onChange={set('date')} className={field('date')} aria-invalid={!!errors.date} aria-describedby={errors.date ? 'date-err' : undefined} />
+                  <Err k="date" />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="message" className="mb-1.5 block text-sm font-medium">Additional Message <span className="text-cocoa-soft">(optional)</span></label>
+                <textarea id="message" rows={4} value={values.message} onChange={set('message')} className={field('message')} />
+              </div>
+
+              <Button type="submit" className="w-full sm:w-auto">Send Appointment Request</Button>
+
+              <div role="status" aria-live="polite">
+                {status === 'success' && (
+                  <p className="flex items-start gap-2 rounded-xl bg-green-50 p-4 text-sm text-green-800">
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+                    <span>
+                      Your request is ready and WhatsApp has opened with your details — please press send there.
+                      This is an enquiry only; your appointment is <strong>not confirmed</strong> until the parlour replies.
+                    </span>
+                  </p>
+                )}
+                {status === 'error' && (
+                  <p className="flex items-start gap-2 rounded-xl bg-red-50 p-4 text-sm text-red-800">
+                    <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+                    Please fix the highlighted fields and try again.
+                  </p>
+                )}
+              </div>
+            </form>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  )
+}
