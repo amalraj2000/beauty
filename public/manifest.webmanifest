@@ -1,0 +1,21 @@
+{
+  "name": "May Flower Beauty Care",
+  "short_name": "May Flower",
+  "description": "Beauty, makeup & bridal services — Kozhikode",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fbfdf8",
+  "theme_color": "#1f4d31",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Book via WhatsApp", "url": "/#contact" },
+    { "name": "Beauty Tips", "url": "/tips" }
+  ]
+}

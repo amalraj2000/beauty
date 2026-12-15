@@ -10,7 +10,7 @@ export const DEFAULT_ENQUIRY =
   'Hello May Flower Beauty Care, I would like to book an appointment.'
 
 /** Fades children in when they scroll into view. */
-export function Reveal({ as: Tag = 'div', delay = 0, className = '', children, ...rest }) {
+export function Reveal({ as: Tag = 'div', from = 'up', delay = 0, className = '', children, ...rest }) {
   const ref = useRef(null)
   useEffect(() => {
     const el = ref.current
@@ -32,7 +32,7 @@ export function Reveal({ as: Tag = 'div', delay = 0, className = '', children, .
     return () => io.disconnect()
   }, [])
   return (
-    <Tag ref={ref} className={`reveal ${className}`} style={{ transitionDelay: `${delay}ms` }} {...rest}>
+    <Tag ref={ref} className={`reveal ${from !== 'up' ? `from-${from}` : ''} ${className}`} style={{ transitionDelay: `${delay}ms` }} {...rest}>
       {children}
     </Tag>
   )
@@ -57,7 +57,7 @@ export function SectionHeading({ eyebrow, title, children, align = 'center', lig
 
 export function Button({ href, onClick, variant = 'primary', className = '', children, ...rest }) {
   const base =
-    'inline-flex items-center justify-center gap-2 rounded-full px-7 py-3 text-sm font-medium tracking-wide transition-all duration-300 hover:-translate-y-0.5 cursor-pointer'
+    'btn-shine inline-flex items-center justify-center gap-2 rounded-full px-7 py-3 text-sm font-medium tracking-wide transition-all duration-300 hover:-translate-y-0.5 cursor-pointer'
   const styles = {
     primary: 'rose-gold-bg text-white shadow-lg shadow-rose/25 hover:shadow-xl hover:shadow-rose/40',
     outline: 'border border-rose text-rose-dark hover:bg-rose hover:text-white',
